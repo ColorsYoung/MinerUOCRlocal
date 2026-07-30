@@ -1,5 +1,12 @@
 # MinerU OCR Web
 
+![Python](https://img.shields.io/badge/Python-3.10+-3776AB?logo=python&logoColor=white)
+![Flask](https://img.shields.io/badge/Flask-3.x-000000?logo=flask&logoColor=white)
+![License](https://img.shields.io/badge/License-MIT-green)
+![MinerU](https://img.shields.io/badge/powered%20by-MinerU-2dd4bf?logo=github&logoColor=white)
+![Platform](https://img.shields.io/badge/Platform-macOS%20%7C%20Linux%20%7C%20Windows-lightgrey)
+![OCR](https://img.shields.io/badge/OCR-109%20languages-blueviolet)
+
 หน้าเว็บสำหรับอัปโหลดไฟล์ (PDF / รูปภาพ / Office) แล้วส่งให้
 [**MinerU**](https://github.com/opendatalab/MinerU) แปลงเป็น **Markdown**
 และ **JSON (content list)** โดยรัน AI ในเครื่อง (local) ทั้งหมด — ไม่ต้องใช้ API key
@@ -8,6 +15,22 @@
 > ℹ️ โปรเจกต์นี้เป็น **web wrapper** ครอบตัว [MinerU](https://github.com/opendatalab/MinerU)
 > ของทีม OpenDataLab (ต้นทาง) ตัวโมเดล/โค้ด OCR ทั้งหมดเป็นของโปรเจกต์ต้นทาง
 > โปรเจกต์นี้เพิ่มแค่หน้าเว็บอัปโหลด + ตัวเชื่อม
+
+---
+
+## 📸 ตัวอย่างหน้าจอ
+
+**หน้าอัปโหลด** — ลากไฟล์มาวาง หรือคลิกเลือกไฟล์
+
+![หน้าอัปโหลด](images/demo-upload.png)
+
+**ผลลัพธ์ Markdown** — จับ layout, ตาราง, เรียงลำดับข้อความตามการอ่าน
+
+![ผลลัพธ์ Markdown](images/demo-markdown.png)
+
+**ผลลัพธ์ JSON (แบบการ์ด)** — แยก content block ตามประเภท อ่านง่าย
+
+![ผลลัพธ์ JSON](images/demo-json.png)
 
 ---
 
