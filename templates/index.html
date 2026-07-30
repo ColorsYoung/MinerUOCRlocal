@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MinerU OCR</title>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --panel: #171a21;
+      --panel-2: #1e222b;
+      --border: #2a2f3a;
+      --text: #e6e8ee;
+      --muted: #9aa3b2;
+      --accent: #2dd4bf;
+      --accent-2: #5eead4;
+      --ok: #3ddc84;
+      --err: #ff5c5c;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: radial-gradient(1200px 600px at 80% -10%, #131a1d 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    .wrap { max-width: 1000px; margin: 0 auto; padding: 40px 20px 80px; }
+    header { display: flex; align-items: center; gap: 14px; margin-bottom: 28px; }
+    .logo {
+      width: 44px; height: 44px; border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: grid; place-items: center; font-weight: 800; font-size: 20px; color: #04201d;
+    }
+    h1 { font-size: 22px; margin: 0; }
+    header p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+
+    .drop {
+      border: 2px dashed var(--border);
+      background: var(--panel);
+      border-radius: 16px;
+      padding: 44px 24px;
+      text-align: center;
+      transition: .15s;
+      cursor: pointer;
+    }
+    .drop:hover { border-color: var(--accent); }
+    .drop.over { border-color: var(--accent); background: var(--panel-2); transform: translateY(-1px); }
+    .drop .icon { font-size: 34px; }
+    .drop .big { font-size: 16px; margin-top: 8px; }
+    .drop .small { color: var(--muted); font-size: 13px; margin-top: 4px; }
+    input[type=file] { display: none; }
+
+    .toolbar { display: flex; gap: 10px; align-items: center; margin: 18px 0 10px; flex-wrap: wrap; }
+    .pill {
+      font-size: 12px; color: var(--muted);
+      background: var(--panel-2); border: 1px solid var(--border);
+      padding: 6px 10px; border-radius: 999px;
+    }
+    button {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #04201d; border: none; font-weight: 700;
+      padding: 10px 16px; border-radius: 10px; cursor: pointer; font-size: 14px;
+    }
+    button:disabled { opacity: .5; cursor: not-allowed; }
+    button.ghost {
+      background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+    }
+
+    .status { margin: 14px 0; font-size: 14px; color: var(--muted); }
+    .spinner {
+      display: inline-block; width: 14px; height: 14px; margin-right: 8px;
+      border: 2px solid var(--muted); border-top-color: var(--accent);
+      border-radius: 50%; animation: spin .7s linear infinite; vertical-align: -2px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .error {
+      background: rgba(255,92,92,.12); border: 1px solid var(--err);
+      color: #ffb3b3; padding: 12px 14px; border-radius: 10px; font-size: 14px;
+    }
+    .warn {
+      background: rgba(255,196,0,.10); border: 1px solid #e6b800;
+      color: #ffe08a; padding: 12px 14px; border-radius: 10px; font-size: 14px;
+    }
+
+    .doc {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 14px; padding: 22px 24px; margin-top: 16px;
+    }
+    .doc-head {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 10px; margin-bottom: 14px; flex-wrap: wrap;
+    }
+    .seg { display: inline-flex; background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+    .seg button { background: var(--panel-2); color: var(--muted); border-radius: 0; font-weight: 600; }
+    .seg button.active { background: var(--accent); color: #04201d; }
+
+    .md { line-height: 1.7; font-size: 15px; word-break: break-word; }
+    .md h1,.md h2,.md h3 { line-height: 1.3; margin-top: 1.2em; }
+    .md table { border-collapse: collapse; width: 100%; margin: 12px 0; font-size: 13px; display: block; overflow-x: auto; }
+    .md th, .md td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; }
+    .md th { background: var(--panel-2); }
+    .md code { background: var(--panel-2); padding: 2px 6px; border-radius: 6px; font-size: 13px; }
+    .md pre { background: var(--panel-2); padding: 14px; border-radius: 10px; overflow-x: auto; }
+    .md pre code { background: none; padding: 0; }
+    .md img { max-width: 100%; border-radius: 8px; }
+    .md a { color: var(--accent-2); }
+
+    pre.raw {
+      background: var(--panel-2); border: 1px solid var(--border);
+      border-radius: 10px; padding: 16px; overflow: auto; font-size: 13px;
+      white-space: pre-wrap; word-break: break-word; color: var(--text);
+      max-height: 70vh;
+    }
+    .hidden { display: none; }
+    code { font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace; }
+    .j-key { color: var(--accent-2); }
+    .j-string { color: var(--ok); }
+    .j-number { color: #ffb454; }
+    .j-bool { color: #c792ea; }
+    .j-null { color: var(--muted); }
+
+    .jsonbar { display: flex; justify-content: flex-end; margin-bottom: 14px; }
+    .card {
+      background: var(--panel-2); border: 1px solid var(--border);
+      border-left: 3px solid var(--muted); border-radius: 10px;
+      padding: 14px 16px; margin-bottom: 12px;
+    }
+    .card.t-text { border-left-color: #9aa3b2; }
+    .card.t-head { border-left-color: var(--accent); }
+    .card.t-table { border-left-color: #ffb454; }
+    .card.t-img { border-left-color: #c792ea; }
+    .card.t-eq { border-left-color: #5b9cff; }
+    .card.t-list { border-left-color: var(--ok); }
+    .card-top { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
+    .badge {
+      font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px;
+      background: rgba(255,255,255,.08); color: var(--text); text-transform: uppercase; letter-spacing: .4px;
+    }
+    .badge.t-head { background: rgba(45,212,191,.18); color: var(--accent-2); }
+    .badge.t-table { background: rgba(255,180,84,.18); color: #ffb454; }
+    .badge.t-img { background: rgba(199,146,234,.18); color: #c792ea; }
+    .badge.t-eq { background: rgba(91,156,255,.18); color: #5b9cff; }
+    .card-meta { font-size: 12px; color: var(--muted); }
+    .card-body { font-size: 15px; line-height: 1.6; word-break: break-word; }
+    .card-h { font-weight: 700; font-size: 16px; color: var(--text); }
+    .card-p { white-space: pre-wrap; color: var(--text); }
+    .cap { font-size: 13px; color: var(--muted); margin-top: 8px; }
+    .card code { background: rgba(91,156,255,.14); color: #9cc4ff; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="logo">M</div>
+      <div>
+        <h1>MinerU OCR</h1>
+        <p>อัพโหลด PDF / รูปภาพ / Office → แปลงเป็น Markdown ด้วย MinerU (รันในเครื่อง)</p>
+      </div>
+    </header>
+
+    {% if not mineru_available %}
+      <div class="warn" id="noMineru">
+        ยังไม่พบคำสั่ง <code>mineru</code> — ติดตั้งก่อน: <code>pip install -U "mineru[core]"</code>
+      </div>
+    {% endif %}
+
+    <div class="drop" id="drop">
+      <div class="icon">⬆️</div>
+      <div class="big">ลากไฟล์มาวาง หรือคลิกเลือกไฟล์</div>
+      <div class="small">รองรับ PDF, PNG, JPG, WEBP, DOCX, PPTX, XLSX (สูงสุด 100 MB)</div>
+      <input type="file" id="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.gif,.bmp,.docx,.pptx,.xlsx" />
+    </div>
+
+    <div class="toolbar">
+      <button id="btn" disabled>เริ่ม OCR</button>
+      <button id="copyBtn" class="ghost" disabled>คัดลอก Markdown</button>
+      <button id="dlBtn" class="ghost" disabled>ดาวน์โหลด .md</button>
+      <span class="pill" id="fname"></span>
+    </div>
+
+    <div class="status" id="status"></div>
+    <div id="errorBox"></div>
+
+    <div id="resultBox" class="hidden">
+      <div class="doc">
+        <div class="doc-head">
+          <div class="seg" id="seg">
+            <button data-view="render" class="active">ผลลัพธ์</button>
+            <button data-view="raw">Raw Markdown</button>
+            <button data-view="json">JSON</button>
+          </div>
+        </div>
+        <div class="md" id="renderView"></div>
+        <pre class="raw hidden" id="rawView"></pre>
+        <div class="hidden" id="jsonView">
+          <div class="jsonbar">
+            <div class="seg" id="jsonSeg">
+              <button data-json="cards" class="active">แบบการ์ด</button>
+              <button data-json="raw">Raw JSON</button>
+            </div>
+          </div>
+          <div id="jsonCards"></div>
+          <pre class="raw" id="jsonRawView" style="display:none"></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+const drop = document.getElementById('drop');
+const fileInput = document.getElementById('file');
+const btn = document.getElementById('btn');
+const copyBtn = document.getElementById('copyBtn');
+const dlBtn = document.getElementById('dlBtn');
+const statusEl = document.getElementById('status');
+const errorBox = document.getElementById('errorBox');
+const resultBox = document.getElementById('resultBox');
+const fnamePill = document.getElementById('fname');
+const renderView = document.getElementById('renderView');
+const rawView = document.getElementById('rawView');
+const jsonView = document.getElementById('jsonView');
+const jsonCards = document.getElementById('jsonCards');
+const jsonRawView = document.getElementById('jsonRawView');
+
+let chosen = null;
+let lastMd = '';
+let lastJson = '';
+let currentView = 'render';
+
+function setFile(f) {
+  chosen = f;
+  fnamePill.textContent = f ? f.name + ' (' + (f.size/1024/1024).toFixed(2) + ' MB)' : '';
+  btn.disabled = !f;
+}
+
+drop.addEventListener('click', () => fileInput.click());
+fileInput.addEventListener('change', e => { if (e.target.files[0]) setFile(e.target.files[0]); });
+
+['dragenter','dragover'].forEach(ev => drop.addEventListener(ev, e => {
+  e.preventDefault(); drop.classList.add('over');
+}));
+['dragleave','drop'].forEach(ev => drop.addEventListener(ev, e => {
+  e.preventDefault(); drop.classList.remove('over');
+}));
+drop.addEventListener('drop', e => {
+  if (e.dataTransfer.files[0]) setFile(e.dataTransfer.files[0]);
+});
+
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
+function renderMarkdown(md) {
+  try { return marked.parse(md); } catch { return escapeHtml(md); }
+}
+
+function highlightJson(obj) {
+  let json = JSON.stringify(obj, null, 2);
+  json = json.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  return json.replace(
+    /("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false)\b|\bnull\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g,
+    (match) => {
+      let cls = 'j-number';
+      if (/^"/.test(match)) {
+        cls = /:\s*$/.test(match) ? 'j-key' : 'j-string';
+      } else if (/true|false/.test(match)) {
+        cls = 'j-bool';
+      } else if (/null/.test(match)) {
+        cls = 'j-null';
+      }
+      return '<span class="' + cls + '">' + match + '</span>';
+    }
+  );
+}
+
+const TYPE_META = {
+  text: { label: 'ข้อความ', cls: 't-text' },
+  image: { label: 'รูปภาพ', cls: 't-img' },
+  table: { label: 'ตาราง', cls: 't-table' },
+  equation: { label: 'สูตร', cls: 't-eq' },
+  interline_equation: { label: 'สูตร', cls: 't-eq' },
+  list: { label: 'รายการ', cls: 't-list' },
+};
+
+function renderJsonCards(cl) {
+  if (!cl.length) return '<div class="cap">ไม่มี content blocks</div>';
+  return cl.map((b, i) => {
+    const t = b.type || 'unknown';
+    const meta = TYPE_META[t] || { label: t, cls: 't-text' };
+    const cls = b.text_level ? 't-head' : meta.cls;
+    const badgeCls = b.text_level ? 't-head' : meta.cls;
+    const label = b.text_level ? ('หัวข้อ H' + b.text_level) : meta.label;
+
+    let body = '';
+    if (t === 'table' && b.table_body) {
+      body = '<div class="md">' + b.table_body + '</div>';
+    } else if ((t === 'image') && b.img_path) {
+      body = '<img src="' + b.img_path + '" style="max-width:100%;border-radius:8px" />';
+    } else if (t === 'equation' || t === 'interline_equation') {
+      body = '<code>' + escapeHtml(b.text || '') + '</code>';
+    } else if (b.text_level) {
+      body = '<div class="card-h">' + escapeHtml(b.text || '') + '</div>';
+    } else if (b.text) {
+      body = '<div class="card-p">' + escapeHtml(b.text) + '</div>';
+    } else {
+      body = '<div class="cap">(ไม่มีเนื้อหาแสดง)</div>';
+    }
+
+    let cap = '';
+    const joinArr = (a) => Array.isArray(a) ? a.filter(Boolean).join(' · ') : (a || '');
+    const tc = joinArr(b.table_caption), tf = joinArr(b.table_footnote);
+    const ic = joinArr(b.image_caption), ifo = joinArr(b.image_footnote);
+    if (tc) cap += '<div class="cap"> caption: ' + escapeHtml(tc) + '</div>';
+    if (tf) cap += '<div class="cap"> footnote: ' + escapeHtml(tf) + '</div>';
+    if (ic) cap += '<div class="cap"> caption: ' + escapeHtml(ic) + '</div>';
+    if (ifo) cap += '<div class="cap"> footnote: ' + escapeHtml(ifo) + '</div>';
+
+    const bbox = Array.isArray(b.bbox) ? b.bbox.map(n => Math.round(n)).join(', ') : '';
+    const page = (b.page_idx != null ? b.page_idx : 0) + 1;
+    const metaLine = 'บล็อก ' + (i + 1) + ' · หน้า ' + page + (bbox ? ' · bbox ' + bbox : '');
+
+    return '<div class="card ' + cls + '">'
+      + '<div class="card-top"><span class="badge ' + badgeCls + '">' + label + '</span>'
+      + '<span class="card-meta">' + metaLine + '</span></div>'
+      + '<div class="card-body">' + body + cap + '</div></div>';
+  }).join('');
+}
+
+function showView(view) {
+  currentView = view;
+  renderView.classList.toggle('hidden', view !== 'render');
+  rawView.classList.toggle('hidden', view !== 'raw');
+  jsonView.classList.toggle('hidden', view !== 'json');
+  const isJson = view === 'json';
+  copyBtn.textContent = isJson ? 'คัดลอก JSON' : 'คัดลอก Markdown';
+  dlBtn.textContent = isJson ? 'ดาวน์โหลด .json' : 'ดาวน์โหลด .md';
+}
+
+btn.addEventListener('click', async () => {
+  if (!chosen) return;
+  btn.disabled = true;
+  copyBtn.disabled = true;
+  dlBtn.disabled = true;
+  errorBox.innerHTML = '';
+  resultBox.classList.add('hidden');
+  statusEl.innerHTML = '<span class="spinner"></span>กำลังประมวลผลด้วย MinerU... (อาจใช้เวลาสักครู่)';
+
+  const fd = new FormData();
+  fd.append('file', chosen);
+
+  try {
+    const res = await fetch('/ocr', { method: 'POST', body: fd });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || ('HTTP ' + res.status));
+
+    lastMd = data.markdown || '';
+    const cl = data.content_list || [];
+    lastJson = JSON.stringify(cl, null, 2);
+    rawView.textContent = lastMd;
+    renderView.innerHTML = renderMarkdown(lastMd);
+    jsonCards.innerHTML = renderJsonCards(cl);
+    jsonRawView.innerHTML = highlightJson(cl);
+    showView('render');
+    resultBox.classList.remove('hidden');
+    copyBtn.disabled = !lastMd;
+    dlBtn.disabled = !lastMd;
+    const chars = lastMd.length;
+    statusEl.innerHTML = 'เสร็จแล้ว ✓ — ' + chars.toLocaleString() + ' ตัวอักษร · ' + cl.length + ' content blocks';
+  } catch (err) {
+    statusEl.innerHTML = '';
+    errorBox.innerHTML = '<div class="error">เกิดข้อผิดพลาด: ' + escapeHtml(err.message) + '</div>';
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+document.getElementById('seg').addEventListener('click', e => {
+  const b = e.target.closest('button[data-view]');
+  if (!b) return;
+  document.querySelectorAll('#seg button').forEach(x => x.classList.remove('active'));
+  b.classList.add('active');
+  showView(b.dataset.view);
+});
+
+document.getElementById('jsonSeg').addEventListener('click', e => {
+  const b = e.target.closest('button[data-json]');
+  if (!b) return;
+  document.querySelectorAll('#jsonSeg button').forEach(x => x.classList.remove('active'));
+  b.classList.add('active');
+  const cards = b.dataset.json === 'cards';
+  jsonCards.style.display = cards ? '' : 'none';
+  jsonRawView.style.display = cards ? 'none' : '';
+});
+
+function copyText(text) {
+  navigator.clipboard.writeText(text).then(() => {
+    const old = statusEl.innerHTML;
+    statusEl.innerHTML = '<span style="color:var(--ok)">คัดลอกแล้ว ✓</span>';
+    setTimeout(() => statusEl.innerHTML = old, 1200);
+  });
+}
+copyBtn.addEventListener('click', () => {
+  const text = currentView === 'json' ? lastJson : lastMd;
+  if (text) copyText(text);
+});
+
+dlBtn.addEventListener('click', () => {
+  const isJson = currentView === 'json';
+  const content = isJson ? (lastJson || '[]') : lastMd;
+  if (!content) return;
+  const blob = new Blob([content], { type: isJson ? 'application/json' : 'text/markdown' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  const base = (chosen && chosen.name ? chosen.name.replace(/\.[^.]+$/, '') : 'mineru-output');
+  a.download = base + (isJson ? '.json' : '.md');
+  a.click();
+  URL.revokeObjectURL(a.href);
+});
+</script>
+</body>
+</html>
