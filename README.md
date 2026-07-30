@@ -12,13 +12,13 @@
 และ **JSON (content list)** โดยรัน AI ในเครื่อง (local) ทั้งหมด — ไม่ต้องใช้ API key
 ไม่ส่งข้อมูลออกไป cloud เหมาะกับเอกสารละเอียดอ่อน
 
-> ℹ️ โปรเจกต์นี้เป็น **web wrapper** ครอบตัว [MinerU](https://github.com/opendatalab/MinerU)
+> โปรเจกต์นี้เป็น **web wrapper** ครอบตัว [MinerU](https://github.com/opendatalab/MinerU)
 > ของทีม OpenDataLab (ต้นทาง) ตัวโมเดล/โค้ด OCR ทั้งหมดเป็นของโปรเจกต์ต้นทาง
 > โปรเจกต์นี้เพิ่มแค่หน้าเว็บอัปโหลด + ตัวเชื่อม
 
 ---
 
-## 📸 ตัวอย่างหน้าจอ
+## ตัวอย่างหน้าจอ
 
 **หน้าอัปโหลด** — ลากไฟล์มาวาง หรือคลิกเลือกไฟล์
 
@@ -34,7 +34,7 @@
 
 ---
 
-## ✨ คุณสมบัติ
+## คุณสมบัติ
 
 - ลากไฟล์มาวาง หรือคลิกเลือกไฟล์ รองรับ **PDF, PNG, JPG, WEBP, GIF, BMP, DOCX, PPTX, XLSX**
 - แปลงเป็น **Markdown** (จับ layout, ตารางเป็น HTML, สูตรเป็น LaTeX, รูปแยกออกมา)
@@ -45,7 +45,7 @@
 - รองรับ **OCR ภาษาไทย** (รวม 109 ภาษา)
 - ปรับ backend / ภาษาได้ผ่าน environment variable
 
-## 🧠 มันใช้ AI local อย่างไร?
+## มันใช้ AI local อย่างไร?
 
 MinerU จะดาวน์โหลดโมเดลมาเก็บไว้ในเครื่อง (`~/.cache/huggingface`) ครั้งแรกครั้งเดียว
 แล้วรันบน CPU / MPS (Apple Silicon) / GPU ของเครื่องเอง ประกอบด้วยหลายโมเดลทำงานร่วมกัน:
@@ -61,12 +61,12 @@ MinerU จะดาวน์โหลดโมเดลมาเก็บไว�
 
 ---
 
-## 📋 สิ่งที่ต้องการ
+## สิ่งที่ต้องการ
 
 - Python 3.10+
 - MinerU (ติดตั้งแยก เพราะเป็นแพ็กเกจใหญ่ มี PyTorch + โมเดล)
 
-## 🚀 วิธีติดตั้ง
+## วิธีติดตั้ง
 
 ```bash
 cd mineru-web
@@ -78,7 +78,7 @@ pip install -r requirements.txt
 pip install -U "mineru[core]"
 ```
 
-## ▶️ วิธีรัน
+## วิธีรัน
 
 ```bash
 python app.py
@@ -86,7 +86,7 @@ python app.py
 
 เปิดเบราว์เซอร์ที่ http://127.0.0.1:5000
 
-## 🖱️ วิธีใช้งาน
+## วิธีใช้งาน
 
 1. ลากไฟล์มาวาง (PDF, PNG, JPG, WEBP, DOCX, PPTX, XLSX)
 2. กด **เริ่ม OCR** (ไฟล์แรกจะช้าหน่อยตอน init โมเดลเข้า memory)
@@ -97,7 +97,7 @@ python app.py
 
 ---
 
-## ⚙️ ตั้งค่า backend / ภาษา
+## ตั้งค่า backend / ภาษา
 
 ปรับผ่าน environment variable ตอนรัน:
 
@@ -113,7 +113,7 @@ MINERU_BACKEND=pipeline MINERU_LANG=th python app.py
 
 ---
 
-## 📦 โครงสร้าง JSON (content list)
+## โครงสร้าง JSON (content list)
 
 tab **JSON** แสดง array ของ "content block" ทุกบล็อกมีอย่างน้อย 3 field:
 
@@ -154,12 +154,12 @@ print(result['markdown'])        # ข้อความ Markdown
 print(result['content_list'])    # list ของ content block
 ```
 
-> ⚠️ หมายเหตุ: `img_path` ใน JSON ถูกแปลงเป็น URL `/file/<sid>/...` ไว้แสดงในเว็บ
+> หมายเหตุ: `img_path` ใน JSON ถูกแปลงเป็น URL `/file/<sid>/...` ไว้แสดงในเว็บ
 > ถ้าจะใช้ไฟล์รูปจริงในโค้ด ให้รัน `mineru` CLI ตรงๆ เพื่อให้ได้ path จริงในโฟลเดอร์ output
 
 ---
 
-## 🗂️ โครงสร้างโปรเจกต์
+## โครงสร้างโปรเจกต์
 
 ```
 mineru-web/
@@ -170,7 +170,7 @@ mineru-web/
 └── README.md
 ```
 
-## 🔌 Endpoints
+## Endpoints
 
 | Method | Path | คำอธิบาย |
 |---|---|---|
@@ -181,7 +181,7 @@ mineru-web/
 
 ---
 
-## 🙏 กิตติกรรมประกาศ / ต้นทาง
+## กิตติกรรมประกาศ / ต้นทาง
 
 โปรเจกต์นี้เป็นเพียงหน้าเว็บครอบตัว OCR ทั้งหมดทำงานโดย:
 
@@ -189,9 +189,7 @@ mineru-web/
 - **เว็บไซต์:** https://mineru.net
 - **เอกสาร:** https://opendatalab.github.io/MinerU
 
-ขอบคุณทีม OpenDataLab สำหรับเครื่องมือที่ยอดเยี่ยม 🙏
-
-## 📝 License
+## License
 
 การใช้งานตัว MinerU เองอยู่ภายใต้
 [MinerU Open Source License](https://github.com/opendatalab/MinerU/blob/master/LICENSE.md)
